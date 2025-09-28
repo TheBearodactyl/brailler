@@ -4,9 +4,11 @@ use {
 };
 
 /// Dithering algorithms
-#[derive(Clone, Debug, ValueEnum)]
+#[derive(Clone, Debug, ValueEnum, Default)]
 pub enum DitherMethod {
     None,
+    #[default]
+    Koenig,
     FloydSteinberg,
     JarvisJudiceNinke,
     Stucki,
@@ -475,6 +477,93 @@ pub fn random_dither(img: &mut GrayImage, threshold: u8) {
 
             let new_pixel = if pixel < adjusted_threshold { 0 } else { 255 };
             img.put_pixel(x, y, Luma([new_pixel]));
+        }
+    }
+}
+
+// my own algo :3
+pub fn koenig_dither(img: &mut GrayImage, threshold: u8) {
+    let (width, height) = img.dimensions();
+
+    let original = img.clone();
+
+    for y in 0..height {
+        for x in 0..width {
+            let old_pixel = img.get_pixel(x, y)[0] as i16;
+            let new_pixel = if old_pixel < threshold as i16 { 0 } else { 255 };
+            let error = old_pixel - new_pixel;
+
+            img.put_pixel(x, y, Luma([new_pixel as u8]));
+
+            let current_pixel = original.get_pixel(x, y)[0] as i16;
+            let mut gradient_sum = 0i16;
+            let mut count = 0;
+
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    if dx == 0 && dy == 0 {
+                        continue;
+                    }
+
+                    let nx = x as i32 + dx;
+                    let ny = y as i32 + dy;
+
+                    if nx >= 0 && nx < width as i32 && ny >= 0 && ny < height as i32 {
+                        let neighbor_pixel = original.get_pixel(nx as u32, ny as u32)[0] as i16;
+                        gradient_sum += (current_pixel - neighbor_pixel).abs();
+                        count += 1;
+                    }
+                }
+            }
+
+            let detail_factor = if count == 0 {
+                1.0
+            } else {
+                let avg_gradient = gradient_sum as f32 / count as f32;
+                (avg_gradient / 64.0).clamp(0.5, 2.0)
+            };
+
+            let adjusted_error = (error as f32 * detail_factor) as i16;
+
+            if detail_factor > 1.2 {
+                distribute_error(
+                    img,
+                    x,
+                    y,
+                    adjusted_error,
+                    &[
+                        (1, 0, 5),
+                        (2, 0, 3),
+                        (-2, 1, 2),
+                        (-1, 1, 4),
+                        (0, 1, 6),
+                        (1, 1, 4),
+                        (2, 1, 2),
+                        (-1, 2, 1),
+                        (0, 2, 3),
+                        (1, 2, 1),
+                    ],
+                    32,
+                );
+            } else if detail_factor > 0.8 {
+                distribute_error(
+                    img,
+                    x,
+                    y,
+                    adjusted_error,
+                    &[(1, 0, 7), (-1, 1, 3), (0, 1, 5), (1, 1, 3)],
+                    18,
+                );
+            } else {
+                distribute_error(
+                    img,
+                    x,
+                    y,
+                    adjusted_error,
+                    &[(1, 0, 7), (-1, 1, 3), (0, 1, 5), (1, 1, 1)],
+                    16,
+                );
+            }
         }
     }
 }

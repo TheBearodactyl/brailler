@@ -67,6 +67,7 @@ pub fn image_to_braille(
         DitherMethod::StevensonArce => stevenson_arce_dither(&mut gray, threshold),
         DitherMethod::FalseDiffusion => false_diffusion_dither(&mut gray, threshold),
         DitherMethod::SierraFilter => sierra_filter_dither(&mut gray, threshold),
+        DitherMethod::Koenig => koenig_dither(&mut gray, threshold),
         DitherMethod::None => {}
     }
 

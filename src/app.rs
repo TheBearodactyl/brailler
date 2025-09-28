@@ -37,7 +37,7 @@ pub fn run() {
             args.height,
             args.target_width,
             args.threshold,
-            &args.dither,
+            &args.dither.unwrap_or_default(),
             args.invert,
             args.filter.unwrap_or_default(),
             args.width_correction,
@@ -91,7 +91,7 @@ pub fn run() {
 
         let mut printer = Printer::new(Cli::command())
             .with("introduction", INTRO)
-            .with("options", clap_help::TEMPLATE_OPTIONS)
+            .with("options", clap_help::TEMPLATE_OPTIONS_MERGED_VALUE)
             .with_skin(StylePreset::RosePineMain.create_skin())
             .without("subcommands")
             .without("author");

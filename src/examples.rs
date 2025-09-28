@@ -21,8 +21,8 @@ pub static EXAMPLES: &[Example] = &[
         "",
     ),
     Example::new(
-        "Use the Stevenson Arce dithering algorithm",
-        "brailler reigen-arataka-thirst-trap.png --dither stevenson-arce",
+        "Use the Koenig dithering algorithm (i made the algo btw, that was me :D)",
+        "brailler reigen-arataka-thirst-trap.png --dither koenig",
         "",
     ),
 ];

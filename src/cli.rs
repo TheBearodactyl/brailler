@@ -61,8 +61,8 @@ pub struct Cli {
     pub threshold: u8,
 
     /// Dithering method to use
-    #[arg(short, long, default_value = "floyd-steinberg")]
-    pub dither: DitherMethod,
+    #[arg(short, long)]
+    pub dither: Option<DitherMethod>,
 
     /// Invert colors (swap black/white)
     #[arg(short, long)]
@@ -74,7 +74,7 @@ pub struct Cli {
 
     /// Comma-separated weights (R, G, B) for custom color-to-grayscale conversion
     /// Example: 0.2,0.7,0.1. Used before dithering/thresholding
-    #[arg(long, value_name = "R,G,B")]
+    #[arg(long, value_name = "R, G, B")]
     pub luminance_weights: Option<String>,
 
     /// Path to save the braille output text instead of printing to standard out
