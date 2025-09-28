@@ -1,0 +1,13 @@
+[package]
+name = "brailler"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.100"
+clap = { version = "4.5.48", features = ["derive", "env", "wrap_help"] }
+clap-help = { git = "https://github.com/TheBearodactyl/clap-help", version = "1.5.2" }
+clap_complete = "4.5.58"
+clap_complete_nushell = "4.5.8"
+clearscreen = { version = "4.0.2", features = ["windows-console"] }
+image = "0.25.8"
